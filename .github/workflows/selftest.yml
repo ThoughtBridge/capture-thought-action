@@ -1,0 +1,17 @@
+name: Self-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture a test thought
+        uses: ./
+        with:
+          api-key: ${{ secrets.TB_SELFTEST_KEY }}
+          text: >-
+            Self test of the capture thought action. If you can read this
+            transcript, the action works end to end.
