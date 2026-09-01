@@ -43,9 +43,11 @@ The action is three API calls - any script can do the same:
 espeak-ng -w thought.wav "Backups completed, 42 gigabytes."
 CREATE=$(curl -sf -X POST "$TB_API_URL/captures/upload-url" \
   -H "Authorization: Bearer $TB_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"fileName":"thought.wav","contentType":"audio/wav","sourceDevice":"api"}')
-# PUT the wav to .uploadUrl, then POST /captures/{captureId}/complete-upload
-# with {"durationSeconds": <n>} - see https://thoughtbridge.io/docs
+  -d '{"fileName":"thought.wav","contentType":"audio/wav","sourceDevice":"api","enforceSizeLimit":true}')
+# PUT the wav to .uploadUrl, sending every .uploadHeaders entry as a header
+# (the file must be at most .maxBytes), then POST
+# /captures/{captureId}/complete-upload with {"durationSeconds": <n>} -
+# see https://thoughtbridge.io/docs
 ```
 
 ## License

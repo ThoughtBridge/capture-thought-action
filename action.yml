@@ -56,11 +56,14 @@ runs:
         AUTH="Authorization: Bearer $TB_API_KEY"
         CREATE=$(curl -sf -X POST "$TB_API_URL/captures/upload-url" \
           -H "$AUTH" -H 'Content-Type: application/json' \
-          -d '{"fileName":"ci-thought.wav","contentType":"audio/wav","sourceDevice":"api"}')
+          -d '{"fileName":"ci-thought.wav","contentType":"audio/wav","sourceDevice":"api","enforceSizeLimit":true}')
         CAPTURE_ID=$(echo "$CREATE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["captureId"])')
         UPLOAD_URL=$(echo "$CREATE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["uploadUrl"])')
+        # enforceSizeLimit signs a size ceiling into the URL; every uploadHeaders
+        # entry must go on the PUT verbatim or GCS rejects it with 400.
+        echo "$CREATE" | python3 -c 'import json,sys; [print(f"header = \"{k}: {v}\"") for k, v in json.load(sys.stdin).get("uploadHeaders", {}).items()]' > "$RUNNER_TEMP/upload-headers.conf"
 
-        curl -sf -X PUT "$UPLOAD_URL" -H 'Content-Type: audio/wav' --data-binary "@$WAV"
+        curl -sf -X PUT "$UPLOAD_URL" -H 'Content-Type: audio/wav' -K "$RUNNER_TEMP/upload-headers.conf" --data-binary "@$WAV"
 
         curl -sf -X POST "$TB_API_URL/captures/$CAPTURE_ID/complete-upload" \
           -H "$AUTH" -H 'Content-Type: application/json' \
